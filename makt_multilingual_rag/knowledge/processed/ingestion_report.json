@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "timestamp_utc": "2026-12-13T14:06:29.605212+00:00",
+  "raw_dir": "C:\\Users\\dharu\\Downloads\\audiosocket_prod\\makt_multilingual_rag\\knowledge\\raw",
+  "processed_dir": "C:\\Users\\dharu\\Downloads\\audiosocket_prod\\makt_multilingual_rag\\knowledge\\processed",
+  "model_name": "BAAI/bge-m3",
+  "embedding_dim": 1024,
+  "source_files": [
+    "ai_voice_agent_sales_flow.md",
+    "english_ai_voice_agent_training.jsonl",
+    "eps_atm_franchise_qa.json",
+    "eps_plan_a_b_brochure.json",
+    "makt_solutions_company_profile.json"
+  ],
+  "raw_records_count": 44,
+  "raw_chunks_count": 44,
+  "exact_hash_deduped_count": 0,
+  "semantic_deduped_count": 1,
+  "canonical_chunks_count": 43
+}

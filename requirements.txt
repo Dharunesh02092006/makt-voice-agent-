@@ -1,0 +1,42 @@
+# HTTP clients
+requests
+httpx
+
+# Official Vobiz Python SDK, pinned to the verified upstream source commit.
+vobiz @ git+https://github.com/vobiz-ai/Vobiz-Python-SDK.git@a142f03a78a9e2e3f2001c35a20ebdb263686f4e
+
+# WebSocket client (NEW — required for Sarvam STT and ElevenLabs TTS streaming)
+websockets>=12.0
+
+# Gemini Live API
+google-genai
+numpy
+scipy
+
+# Local MAKT RAG (FAISS/BM25 retrieval and embedding model)
+faiss-cpu>=1.15.1
+rank-bm25
+fastapi>=0.142.2
+openpyxl>=3.1.5
+openai>=3.22.1
+python-docx>=1.2.0
+sentence-transformers>=6.1.0
+transformers>=4.51
+uvicorn[standard]>=0.54.0
+
+# Environment variables
+python-dotenv
+
+# PostgreSQL driver and connection pool
+psycopg[binary]
+psycopg_pool
+
+# PyTorch backend used by sentence-transformers
+torch
+
+# Audio dataset preparation
+torchcodec
+
+# ── System requirement (not pip) ──────────────────────────────
+# ffmpeg NOT required anymore — audio is streamed as raw PCM
+# (ffmpeg only needed if using legacy synthesize() function)

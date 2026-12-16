@@ -1,0 +1,227 @@
+{
+  "source_name": "EPS ATM Franchise Q&A Dataset (EPS-001 to EPS-027)",
+  "authority": "verified_evidence",
+  "language": "en",
+  "records": [
+    {
+      "id": "EPS-001",
+      "category": "earning_model",
+      "section": "Income & Commission Model",
+      "question": "Is there a fixed monthly income or guaranteed salary in the EPS ATM franchise?",
+      "answer": "No. EPS ATM franchise earnings are strictly transaction-based commission by volume. There is no fixed monthly income guarantee.",
+      "keywords": ["fixed income", "monthly income", "salary", "commission", "volume", "guarantee"]
+    },
+    {
+      "id": "EPS-002",
+      "category": "earning_model",
+      "section": "Financial Transaction Commission Slabs",
+      "question": "What are the financial transaction commission slabs for EPS ATM?",
+      "answer": "Financial transaction commission slabs per month are: 1 to 1,500 transactions = Rs 7.25 per transaction; 1,501 to 3,000 transactions = Rs 8.50 per transaction; 3,001 to 4,500 transactions = Rs 10.00 per transaction; 4,501+ transactions = Rs 11.00 per transaction.",
+      "keywords": ["commission", "slab", "financial", "7.25", "8.50", "10.00", "11.00", "withdrawal"]
+    },
+    {
+      "id": "EPS-003",
+      "category": "earning_model",
+      "section": "Non-Financial Transaction Commission",
+      "question": "What is the commission for non-financial transactions on EPS ATM?",
+      "answer": "For non-financial transactions (such as balance enquiry or mini statement), the commission is Rs 1 per transaction for the first 375 transactions, and Rs 2 per transaction above 375 transactions.",
+      "keywords": ["non-financial", "commission", "375", "balance enquiry", "mini statement"]
+    },
+    {
+      "id": "EPS-004",
+      "category": "property_qualification",
+      "section": "Rental Target & Location",
+      "question": "What is the recommended shop rent and location criteria for an EPS ATM?",
+      "answer": "For rented premises, the target rent is Rs 5,000 or less per month (<= Rs 5,000) with strong main-road visibility and good footfall. If you own the building, there is no rent expense.",
+      "keywords": ["rent", "5000", "main road", "visibility", "own building", "shop", "location"]
+    },
+    {
+      "id": "EPS-005",
+      "category": "property_qualification",
+      "section": "Own Building Advantage",
+      "question": "Can I install an EPS ATM in my own building or shop?",
+      "answer": "Yes. Having your own building or shop on a main road eliminates monthly rent, which directly improves net profitability.",
+      "keywords": ["own building", "no rent", "property", "shop"]
+    },
+    {
+      "id": "EPS-006",
+      "category": "investment_plans",
+      "section": "Plan A Full-Interior",
+      "plan_name": "Plan A",
+      "question": "What is the investment and fee breakup for EPS ATM Plan A?",
+      "answer": "Plan A (Full-Interior) total franchise fee is Rs 1,65,000, consisting of Rs 1,40,000 upfront non-refundable fee plus Rs 25,000 refundable security deposit.",
+      "keywords": ["Plan A", "165000", "1,65,000", "1,40,000", "25,000", "refundable", "investment"]
+    },
+    {
+      "id": "EPS-007",
+      "category": "investment_plans",
+      "section": "Plan A Scope",
+      "plan_name": "Plan A",
+      "question": "What is included in EPS ATM Plan A?",
+      "answer": "Plan A includes company-executed interior and exterior setup (flooring/wall tiles, partition, exhaust fan, dustbin, fire extinguisher, paneling, glass door) along with the ATM machine, UPS, network connectivity, nameboard, branding stickers, switchbox, battery, and CCTV.",
+      "keywords": ["Plan A", "interior", "exterior", "tile", "partition", "exhaust fan", "dustbin", "fire extinguisher", "paneling", "glass door", "UPS", "battery", "CCTV"]
+    },
+    {
+      "id": "EPS-008",
+      "category": "investment_plans",
+      "section": "Plan B Shop-in-Shop",
+      "plan_name": "Plan B",
+      "question": "What is the investment and fee breakup for EPS ATM Plan B (Shop-in-Shop)?",
+      "answer": "Plan B (Shop-in-Shop) total franchise fee is Rs 1,15,000, consisting of Rs 90,000 upfront non-refundable fee plus Rs 25,000 refundable security deposit.",
+      "keywords": ["Plan B", "Shop-in-Shop", "115000", "1,15,000", "90,000", "25,000", "refundable"]
+    },
+    {
+      "id": "EPS-009",
+      "category": "investment_plans",
+      "section": "Plan B Scope 1 & Scope 2",
+      "plan_name": "Plan B",
+      "question": "What are Scope 1 and Scope 2 in EPS ATM Plan B?",
+      "answer": "In Plan B (Shop-in-Shop), Scope 1 (Franchisee/Customer scope) covers the glass door or cupboard/enclosure or a 6x6 cabin. Scope 2 (Company scope) covers the ATM machine, UPS, network, nameboard, sticker, switchbox, and CCTV.",
+      "keywords": ["Plan B", "Scope 1", "Scope 2", "6x6 cabin", "cupboard", "glass door", "CCTV", "UPS"]
+    },
+    {
+      "id": "EPS-010",
+      "category": "working_capital",
+      "section": "Cash Loading Working Capital",
+      "question": "Is cash for ATM loading included in the Plan A or Plan B franchise fee?",
+      "answer": "No. Separate Rs 3,00,000 cash-loading working capital is required for ATM cash replenishment and is NOT included in the Plan A (Rs 1,65,000) or Plan B (Rs 1,15,000) franchise fee.",
+      "keywords": ["working capital", "cash loading", "3,00,000", "3 lakhs", "not included"]
+    },
+    {
+      "id": "EPS-011",
+      "category": "timeline",
+      "section": "Go-Live Timeline",
+      "question": "How many days does it take to launch and go live with an EPS ATM?",
+      "answer": "The indicative go-live timeline is 45 to 50 working days after site approval, documentation, and agreement completion.",
+      "keywords": ["timeline", "go-live", "45-50", "working days", "installation"]
+    },
+    {
+      "id": "EPS-012",
+      "category": "terms_and_safeguards",
+      "section": "Targets, Penalties & Closure Fees",
+      "question": "Are there monthly transaction targets, penalties, or closure fees?",
+      "answer": "No monthly transaction targets, penalties, or closure fees are stated in the general brief; all final commercial terms, lock-in, and exit conditions rely strictly on the signed franchise agreement.",
+      "keywords": ["targets", "penalties", "closure fees", "agreement", "exit"]
+    },
+    {
+      "id": "EPS-013",
+      "category": "terms_and_safeguards",
+      "section": "Refundable Deposit",
+      "question": "Is the Rs 25,000 security deposit refundable?",
+      "answer": "Yes, the Rs 25,000 deposit included in both Plan A and Plan B is refundable, subject to the terms of the signed agreement.",
+      "keywords": ["25,000", "refundable", "security deposit", "agreement"]
+    },
+    {
+      "id": "EPS-014",
+      "category": "features",
+      "section": "UPI Scan Withdrawal",
+      "question": "Does the EPS ATM support UPI cardless cash withdrawal?",
+      "answer": "Yes. The EPS ATM includes a UPI scan withdrawal feature, allowing customers to withdraw cash by scanning a UPI QR code without needing a physical debit card.",
+      "keywords": ["UPI", "QR", "scan withdrawal", "cardless", "feature"]
+    },
+    {
+      "id": "EPS-015",
+      "category": "documentation",
+      "section": "Required Documents",
+      "question": "What documents and site details are required to apply for an EPS ATM franchise?",
+      "answer": "Required documents and site details: Aadhaar card, PAN card, address proof, phone number and email ID, exact location/GPS pin, EB (electricity board) service number, and 13 site photos.",
+      "keywords": ["documents", "Aadhaar", "PAN", "address proof", "EB", "service number", "13 site photos"]
+    },
+    {
+      "id": "EPS-016",
+      "category": "responsibilities",
+      "section": "Franchisee Responsibilities",
+      "question": "What are the ongoing operational responsibilities of the franchisee?",
+      "answer": "The customer/franchisee handles daily cash loading (using their own Rs 3,00,000 working capital), electricity bill, shop rent (if rented), and regular cleaning/upkeep of the ATM space.",
+      "keywords": ["responsibilities", "cash loading", "electricity", "rent", "cleaning"]
+    },
+    {
+      "id": "EPS-017",
+      "category": "property_qualification",
+      "section": "Site Verification & Media",
+      "question": "What should I send first for site evaluation?",
+      "answer": "Send your Google Maps location pin and a 360-degree main-road visibility video of the proposed shop/building via WhatsApp (9585888319) for preliminary review.",
+      "keywords": ["Google Maps", "pin", "360-degree", "video", "WhatsApp", "9585888319"]
+    },
+    {
+      "id": "EPS-018",
+      "category": "approval_process",
+      "section": "Preliminary Review vs TSI & EPS Approval",
+      "question": "Who gives the final site approval for the EPS ATM?",
+      "answer": "MAKT conducts a preliminary review of your location pin and video, followed by a physical TSI (Territory Sales In-charge) inspection and final EPS approval.",
+      "keywords": ["preliminary review", "TSI", "inspection", "EPS approval", "handoff"]
+    },
+    {
+      "id": "EPS-019",
+      "category": "terms_and_safeguards",
+      "section": "Payment & Data Safeguards",
+      "question": "When should franchise fees be paid, and what sensitive details should never be shared?",
+      "answer": "Do not make any payment until the verified franchise agreement is reviewed and signed. Never share Aadhaar OTP, ATM PIN, or bank card details during any call or screening.",
+      "keywords": ["payment", "agreement", "OTP", "PIN", "bank card", "safeguard"]
+    },
+    {
+      "id": "EPS-020",
+      "category": "investment_plans",
+      "section": "Plan A vs Plan B Comparison",
+      "question": "What is the main difference between Plan A and Plan B?",
+      "answer": "Plan A (Rs 1,65,000) is a Full-Interior turnkey setup where the company handles interior/exterior work (tiles, partition, exhaust fan, dustbin, fire extinguisher, paneling, glass door) plus ATM hardware and battery. Plan B (Rs 1,15,000) is a Shop-in-Shop model where the franchisee provides the glass door/cupboard or 6x6 cabin (Scope 1) and the company provides the ATM machine, UPS, network, nameboard, sticker, switchbox, and CCTV (Scope 2).",
+      "keywords": ["Plan A", "Plan B", "difference", "comparison", "Shop-in-Shop", "Full-Interior"]
+    },
+    {
+      "id": "EPS-021",
+      "category": "earning_model",
+      "section": "Cash Recycling & Working Capital Cycle",
+      "question": "How does the Rs 3,00,000 cash-loading working capital work?",
+      "answer": "The Rs 3,00,000 working capital stays as your own cash rotated in the ATM. When customers withdraw cash, the dispensed amount is settled back to your linked bank account as per settlement cycles so you can reload the ATM.",
+      "keywords": ["working capital", "3,00,000", "cash loading", "settlement"]
+    },
+    {
+      "id": "EPS-022",
+      "category": "documentation",
+      "section": "13 Site Photos",
+      "question": "Why are 13 site photos required?",
+      "answer": "13 site photos covering interior, exterior, main-road frontage, surrounding shops, and electrical point are required for EPS technical and commercial feasibility verification.",
+      "keywords": ["13 site photos", "photos", "site", "verification"]
+    },
+    {
+      "id": "EPS-023",
+      "category": "property_qualification",
+      "section": "Space Requirement",
+      "question": "How much space is needed for Plan B Shop-in-Shop?",
+      "answer": "Plan B Shop-in-Shop requires a 6x6 cabin or a dedicated glass-door/cupboard space inside an existing shop with main-road visibility.",
+      "keywords": ["6x6", "cabin", "space", "Plan B", "Shop-in-Shop"]
+    },
+    {
+      "id": "EPS-024",
+      "category": "responsibilities",
+      "section": "Electricity & EB Connection",
+      "question": "Who pays for electricity and what EB detail is needed?",
+      "answer": "The franchisee pays the monthly electricity bill. During application, the EB (Electricity Board) service number of the premises is required.",
+      "keywords": ["electricity", "EB", "service number", "bill"]
+    },
+    {
+      "id": "EPS-025",
+      "category": "features",
+      "section": "Hardware & Connectivity",
+      "question": "What hardware and connectivity items are provided by the company?",
+      "answer": "In both Plan A and Plan B, the company provides the EPS ATM machine, UPS, network connectivity, nameboard, branding stickers, switchbox, and CCTV. Plan A additionally includes battery and full interior/exterior civil/finishing items.",
+      "keywords": ["hardware", "machine", "UPS", "network", "nameboard", "switchbox", "CCTV", "battery"]
+    },
+    {
+      "id": "EPS-026",
+      "category": "timeline",
+      "section": "Agreement Before Payment",
+      "question": "What happens before the 45-50 working day installation begins?",
+      "answer": "First, preliminary site review (pin + 360-degree video), then TSI inspection and EPS approval, followed by document submission (Aadhaar, PAN, address proof, EB number, 13 photos) and signing the verified agreement.",
+      "keywords": ["agreement", "TSI", "45-50", "working days", "process"]
+    },
+    {
+      "id": "EPS-027",
+      "category": "company_info",
+      "section": "Official Support & Contact",
+      "question": "Who is the official partner and how can I contact MAKT Solutions?",
+      "answer": "MAKT Solutions Private Limited (Thiruchengode, Tamil Nadu) facilitates the EPS ATM franchise onboarding. Official contact: support@makt.in, +91 88833 35553, WhatsApp for site video/pin: 9585888319, website: https://makt.in/.",
+      "keywords": ["MAKT", "contact", "support@makt.in", "88833 35553", "9585888319", "makt.in"]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "source_name": "MAKT SOLUTIONS PRIVATE LIMITED Detailed Company Documentation",
+  "authority": "verified_evidence",
+  "language": "en",
+  "company": {
+    "legal_name": "MAKT SOLUTIONS PRIVATE LIMITED",
+    "cin": "U62099TN2023PTC162743",
+    "gstin": "33AARCM1712B1ZX",
+    "incorporation_date": "10 Aug 2023",
+    "registered_address": "SCS Tower, 2nd Floor, Sankagiri Main Road, Thiruchengode - 637304, Tamil Nadu, India",
+    "directors": [
+      "Selvaraju Sankar",
+      "Sivamurugan Gayathri"
+    ],
+    "services": [
+      "Data Science",
+      "Machine Learning (ML)",
+      "AI Automation",
+      "SaaS",
+      "Digital Marketing"
+    ],
+    "contact": {
+      "email": "support@makt.in",
+      "phone": "+91 88833 35553",
+      "whatsapp_site_review": "9585888319",
+      "website": "https://makt.in/"
+    }
+  }
+}

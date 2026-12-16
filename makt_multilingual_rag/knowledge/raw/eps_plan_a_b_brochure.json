@@ -1,0 +1,31 @@
+{
+  "source_name": "EPS Plan A & B Brochure",
+  "authority": "verified_evidence",
+  "language": "en",
+  "sections": [
+    {
+      "id": "BROCHURE-PLAN-A",
+      "plan_name": "Plan A (Full-Interior)",
+      "category": "investment_plans",
+      "text": "Plan A (Full-Interior): Total fee Rs 1,65,000 (Rs 1,40,000 upfront + Rs 25,000 refundable deposit). Company provides full interior/exterior setup (tile, partition, exhaust fan, dustbin, fire extinguisher, paneling, glass door) plus ATM machine, UPS, network, nameboard, sticker, switchbox, battery, and CCTV. Separate Rs 3,00,000 cash-loading working capital is not included."
+    },
+    {
+      "id": "BROCHURE-PLAN-B",
+      "plan_name": "Plan B (Shop-in-Shop)",
+      "category": "investment_plans",
+      "text": "Plan B (Shop-in-Shop): Total fee Rs 1,15,000 (Rs 90,000 upfront + Rs 25,000 refundable deposit). Scope 1 (Franchisee): glass door/cupboard or 6x6 cabin. Scope 2 (Company): ATM machine, UPS, network, nameboard, sticker, switchbox, and CCTV. Separate Rs 3,00,000 cash-loading working capital is not included."
+    },
+    {
+      "id": "BROCHURE-COMMISSION",
+      "plan_name": "All Plans",
+      "category": "earning_model",
+      "text": "EPS ATM Commission Structure: Transaction-based commission by volume (no fixed monthly income). Financial transactions: 1-1500 = Rs 7.25; 1501-3000 = Rs 8.50; 3001-4500 = Rs 10.00; 4501+ = Rs 11.00. Non-financial transactions: first 375 = Rs 1; >375 = Rs 2. Includes UPI scan cardless cash withdrawal feature."
+    },
+    {
+      "id": "BROCHURE-OPS",
+      "plan_name": "All Plans",
+      "category": "responsibilities",
+      "text": "Indicative go-live: 45-50 working days. Customer handles cash loading (Rs 3,00,000 working capital), electricity, rent (target <= Rs 5,000 on main road, or own building), and cleaning. Required documents: Aadhaar, PAN, address proof, phone/email, location, EB/service no., and 13 site photos."
+    }
+  ]
+}
