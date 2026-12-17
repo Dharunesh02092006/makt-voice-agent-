@@ -64,12 +64,12 @@ _TERMINAL_CALL_STATUSES = frozenset(
     {
         CallResultStatus.COMPLETED.value,
         CallResultStatus.FAILED.value,
-        CallResultStatus.REJECTED.value,
     }
 )
 _RETRY_WAIT_BY_STATUS: dict[str, timedelta] = {
     CallResultStatus.NO_ANSWER.value: timedelta(minutes=30),
     CallResultStatus.BUSY.value: timedelta(minutes=15),
+    CallResultStatus.REJECTED.value: timedelta(minutes=10),
 }
 MAX_OUTBOUND_ATTEMPTS = 3
 

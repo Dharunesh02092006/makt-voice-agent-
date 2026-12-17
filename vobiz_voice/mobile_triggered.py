@@ -48,6 +48,7 @@ _CALL_RESULT_STATUSES = frozenset(item.value for item in CallResultStatus)
 _MOBILE_RETRY_WAIT_BY_STATUS: dict[str, timedelta] = {
     CallResultStatus.NO_ANSWER.value: timedelta(minutes=30),
     CallResultStatus.BUSY.value: timedelta(minutes=15),
+    CallResultStatus.REJECTED.value: timedelta(minutes=10),
 }
 
 
