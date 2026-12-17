@@ -1099,7 +1099,6 @@ class MobileOutboundDispatcher:
                     return MobileDispatchResult(
                         outcome="failed_terminal",
                         unique_id=unique_id,
-                        reason="inbound_call_occurred",
                     )
                 cap = GlobalCallCapacityManager.try_reserve_on_conn(
                     conn,
@@ -1393,7 +1392,6 @@ class MobileOutboundDispatcher:
                     return MobileDispatchResult(
                         outcome="failed_terminal",
                         unique_id=str(call_key),
-                        reason="already_connected",
                     )
 
                 seq_row = conn.execute(
@@ -1409,7 +1407,6 @@ class MobileOutboundDispatcher:
                 if seq_row is None:
                     return MobileDispatchResult(
                         outcome="database_unavailable",
-                        reason="inbound_sequence_not_initialized",
                     )
                 inc_id = format_inbound_call_id(int(seq_row[0]), now_utc)
 
@@ -1511,7 +1508,6 @@ class MobileOutboundDispatcher:
             return MobileDispatchResult(
                 outcome="failed_terminal" if is_permanent else "retrying",
                 unique_id=inc_id,
-                reason=type(exc).__name__,
             )
         except Exception as exc:
             err_name = type(exc).__name__
@@ -1526,7 +1522,6 @@ class MobileOutboundDispatcher:
             return MobileDispatchResult(
                 outcome="ambiguous",
                 unique_id=inc_id,
-                reason=err_name,
             )
 
         with db_transaction(self._pool) as conn:
