@@ -102,7 +102,8 @@ def _upsert_mobile_call_result_on_conn(
             call_status = EXCLUDED.call_status,
             customer_name = EXCLUDED.customer_name,
             customer_place = COALESCE(EXCLUDED.customer_place, call_results.customer_place),
-            property = COALESCE(EXCLUDED.property, call_results.property)
+            property = COALESCE(EXCLUDED.property, call_results.property),
+            called_at = EXCLUDED.called_at
         """,
         (
             unique_id,
@@ -1823,7 +1824,8 @@ class MobileOutboundDispatcher:
             ).fetchone()
             resolved_place = customer_place or (existing_cr[0] if existing_cr else None)
             resolved_prop = property_type or (existing_cr[1] if existing_cr else None)
-            resolved_called_at = (existing_cr[2] if existing_cr else None) or triggered_at
+            prev_called_at = (existing_cr[2] if existing_cr else None) or triggered_at
+            resolved_called_at = now_utc
 
             retry_wait = _MOBILE_RETRY_WAIT_BY_STATUS.get(terminal_status)
             should_retry = False
@@ -1832,7 +1834,7 @@ class MobileOutboundDispatcher:
                 if _has_inbound_call_since_on_conn(
                     conn,
                     phone_number=mobile_number,
-                    since_utc=resolved_called_at,
+                    since_utc=prev_called_at,
                 ):
                     effective_reason = "inbound_call_occurred"
                 else:
@@ -1870,10 +1872,18 @@ class MobileOutboundDispatcher:
                     SET call_status = %s,
                         customer_name = %s,
                         customer_place = COALESCE(%s, customer_place),
-                        property = COALESCE(%s, property)
+                        property = COALESCE(%s, property),
+                        called_at = %s
                     WHERE unique_id = %s
                     """,
-                    (terminal_status, name, resolved_place, resolved_prop, unique_id),
+                    (
+                        terminal_status,
+                        name,
+                        resolved_place,
+                        resolved_prop,
+                        resolved_called_at,
+                        unique_id,
+                    ),
                 )
 
             conn.execute(
