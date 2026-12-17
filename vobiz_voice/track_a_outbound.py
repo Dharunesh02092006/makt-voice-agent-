@@ -1785,6 +1785,9 @@ _VOBIZ_HANGUP_CAUSE_MAP: dict[str, str] = {
     "NO_ANSWER": CallResultStatus.NO_ANSWER.value,
     "USER_BUSY": CallResultStatus.BUSY.value,
     "CALL_REJECTED": CallResultStatus.REJECTED.value,
+    "USER_REJECTED": CallResultStatus.REJECTED.value,
+    "REJECTED": CallResultStatus.REJECTED.value,
+    "ORIGINATOR_CANCEL": CallResultStatus.REJECTED.value,
 }
 
 
@@ -1810,6 +1813,13 @@ def map_vobiz_outbound_outcome(
         return None
 
     mapped_cause = _VOBIZ_HANGUP_CAUSE_MAP.get(cause_norm) if cause_norm else None
+    if mapped_cause == CallResultStatus.REJECTED.value and mapped_status in {
+        None,
+        CallResultStatus.BUSY.value,
+        CallResultStatus.FAILED.value,
+        CallResultStatus.REJECTED.value,
+    }:
+        return CallResultStatus.REJECTED.value
     if mapped_status is not None and mapped_cause is not None:
         if mapped_status != mapped_cause:
             return None
