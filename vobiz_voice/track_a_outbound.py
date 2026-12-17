@@ -1774,7 +1774,7 @@ _VOBIZ_CALL_STATUS_MAP: dict[str, str] = {
     "completed": CallResultStatus.COMPLETED.value,
     "no-answer": CallResultStatus.NO_ANSWER.value,
     "no_answer": CallResultStatus.NO_ANSWER.value,
-    "busy": CallResultStatus.REJECTED.value,
+    "busy": CallResultStatus.BUSY.value,
     "failed": CallResultStatus.FAILED.value,
     "rejected": CallResultStatus.REJECTED.value,
     "cancel": CallResultStatus.REJECTED.value,
@@ -1783,12 +1783,15 @@ _VOBIZ_CALL_STATUS_MAP: dict[str, str] = {
 _VOBIZ_HANGUP_CAUSE_MAP: dict[str, str] = {
     "NORMAL_CLEARING": CallResultStatus.COMPLETED.value,
     "NO_ANSWER": CallResultStatus.NO_ANSWER.value,
-    "USER_BUSY": CallResultStatus.REJECTED.value,
+    "USER_BUSY": CallResultStatus.BUSY.value,
     "CALL_REJECTED": CallResultStatus.REJECTED.value,
     "USER_REJECTED": CallResultStatus.REJECTED.value,
     "REJECTED": CallResultStatus.REJECTED.value,
     "ORIGINATOR_CANCEL": CallResultStatus.REJECTED.value,
 }
+
+_USER_BUSY_REJECT_THRESHOLD_SECONDS = 6.0
+_NO_USER_RESPONSE_RING_TIMEOUT_SECONDS = 40.0
 
 
 def map_vobiz_outbound_outcome(
@@ -1796,23 +1799,45 @@ def map_vobiz_outbound_outcome(
     event: str,
     call_status: str = "",
     hangup_cause: str = "",
+    hangup_cause_code: str = "",
+    duration_seconds: float | None = None,
 ) -> str | None:
     """Map documented Vobiz outbound Hangup/status fields to CallResultStatus.
 
-    Returns None when the event is unknown, incomplete, or contradictory so the
-    caller preserves the callback event without fabricating a terminal status.
+    Uses a ring-time heuristic for ``USER_BUSY`` (``<= 6s`` -> ``busy``,
+    ``> 6s`` -> ``rejected``) and ``NO_USER_RESPONSE`` (``>= 40s`` ->
+    ``no_answer``, ``< 40s`` -> ``rejected``). Returns None when the event is
+    unknown, incomplete, or contradictory so the caller preserves the callback
+    event without fabricating a terminal status.
     """
     clean_event = event.strip().casefold()
     if clean_event not in {"hangup", "dialhangup", "callstatus", ""}:
         return None
     status_norm = call_status.strip().casefold()
     cause_norm = hangup_cause.strip().upper()
+    code_norm = str(hangup_cause_code or "").strip()
 
     mapped_status = _VOBIZ_CALL_STATUS_MAP.get(status_norm) if status_norm else None
     if status_norm and mapped_status is None:
         return None
 
     mapped_cause = _VOBIZ_HANGUP_CAUSE_MAP.get(cause_norm) if cause_norm else None
+    if cause_norm == "USER_BUSY" or (not cause_norm and code_norm == "3010"):
+        if duration_seconds is not None and duration_seconds > _USER_BUSY_REJECT_THRESHOLD_SECONDS:
+            mapped_cause = CallResultStatus.REJECTED.value
+        else:
+            mapped_cause = CallResultStatus.BUSY.value
+    elif cause_norm == "NO_USER_RESPONSE":
+        if (
+            duration_seconds is not None
+            and duration_seconds >= _NO_USER_RESPONSE_RING_TIMEOUT_SECONDS
+        ):
+            mapped_cause = CallResultStatus.NO_ANSWER.value
+        else:
+            mapped_cause = CallResultStatus.REJECTED.value
+    elif mapped_cause is None and code_norm in {"3020", "3110"}:
+        mapped_cause = CallResultStatus.REJECTED.value
+
     if mapped_cause == CallResultStatus.REJECTED.value and mapped_status in {
         None,
         CallResultStatus.BUSY.value,
@@ -1820,6 +1845,12 @@ def map_vobiz_outbound_outcome(
         CallResultStatus.REJECTED.value,
     }:
         return CallResultStatus.REJECTED.value
+    if mapped_cause == CallResultStatus.NO_ANSWER.value and mapped_status in {
+        None,
+        CallResultStatus.FAILED.value,
+        CallResultStatus.NO_ANSWER.value,
+    }:
+        return CallResultStatus.NO_ANSWER.value
     if mapped_status is not None and mapped_cause is not None:
         if mapped_status != mapped_cause:
             return None

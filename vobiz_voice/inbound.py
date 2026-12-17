@@ -1991,10 +1991,30 @@ def create_inbound_app(
                 if fields.get("Direction", "").casefold() != "outbound":
                     return PlainTextResponse("Callback rejected", status_code=403)
 
+                duration_seconds: float | None = None
+                raw_start = (fields.get("StartTime") or "").strip().removesuffix(" UTC").strip()
+                raw_end = (fields.get("EndTime") or "").strip().removesuffix(" UTC").strip()
+                if raw_start and raw_end:
+                    try:
+                        start_dt = datetime.fromisoformat(raw_start.replace("Z", "+00:00"))
+                        end_dt = datetime.fromisoformat(raw_end.replace("Z", "+00:00"))
+                        duration_seconds = max(0.0, (end_dt - start_dt).total_seconds())
+                    except ValueError:
+                        duration_seconds = None
+                if duration_seconds is None:
+                    raw_duration = (fields.get("Duration") or "").strip()
+                    if raw_duration:
+                        try:
+                            duration_seconds = float(raw_duration)
+                        except ValueError:
+                            duration_seconds = None
+
                 mapped_status = map_vobiz_outbound_outcome(
                     event=fields.get("Event", ""),
                     call_status=fields.get("CallStatus", ""),
                     hangup_cause=fields.get("HangupCause", ""),
+                    hangup_cause_code=fields.get("HangupCauseCode", ""),
+                    duration_seconds=duration_seconds,
                 )
                 if mapped_status is None:
                     # Unknown, incomplete, or contradictory event: preserve in callback_events
