@@ -1774,7 +1774,7 @@ _VOBIZ_CALL_STATUS_MAP: dict[str, str] = {
     "completed": CallResultStatus.COMPLETED.value,
     "no-answer": CallResultStatus.NO_ANSWER.value,
     "no_answer": CallResultStatus.NO_ANSWER.value,
-    "busy": CallResultStatus.BUSY.value,
+    "busy": CallResultStatus.REJECTED.value,
     "failed": CallResultStatus.FAILED.value,
     "rejected": CallResultStatus.REJECTED.value,
     "cancel": CallResultStatus.REJECTED.value,
@@ -1783,7 +1783,7 @@ _VOBIZ_CALL_STATUS_MAP: dict[str, str] = {
 _VOBIZ_HANGUP_CAUSE_MAP: dict[str, str] = {
     "NORMAL_CLEARING": CallResultStatus.COMPLETED.value,
     "NO_ANSWER": CallResultStatus.NO_ANSWER.value,
-    "USER_BUSY": CallResultStatus.BUSY.value,
+    "USER_BUSY": CallResultStatus.REJECTED.value,
     "CALL_REJECTED": CallResultStatus.REJECTED.value,
     "USER_REJECTED": CallResultStatus.REJECTED.value,
     "REJECTED": CallResultStatus.REJECTED.value,
