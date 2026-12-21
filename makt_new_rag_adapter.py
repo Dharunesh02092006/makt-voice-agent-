@@ -6,6 +6,8 @@ import logging
 import os
 import sys
 import threading
+import time
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -156,6 +158,13 @@ class NewMaktRagAdapter:
         self._retriever: Any = None
         self._load_lock = threading.Lock()
         self._search_lock = threading.Lock()
+        self._cache_lock = threading.Lock()
+        self._query_cache: OrderedDict[tuple[str, int], tuple[float, tuple[EvidenceItem, ...]]] = OrderedDict()
+        self._cache_max_entries: int = int(os.getenv("MAKT_RAG_CACHE_MAX_ENTRIES", "512") or "512")
+        self._cache_ttl_seconds: float = float(os.getenv("MAKT_RAG_CACHE_TTL_SECONDS", "86400") or "86400")
+        self._prewarmed: bool = False
+        self.cache_hits: int = 0
+        self.cache_misses: int = 0
         self.network_check_attempted: bool = False
         self.load_count: int = 0
 
@@ -223,8 +232,15 @@ class NewMaktRagAdapter:
             log.info("[MAKT RAG] MaktMultilingualRetriever singleton initialized")
             return self._retriever
 
+    def clear_cache(self) -> None:
+        """Clear all cached RAG query results."""
+        with self._cache_lock:
+            self._query_cache.clear()
+            self._prewarmed = False
+
     def reload(self) -> None:
         """Reload the in-process retriever singleton (e.g. after ingest/rebuild)."""
+        self.clear_cache()
         with self._load_lock:
             self._retriever = None
             try:
@@ -239,12 +255,44 @@ class NewMaktRagAdapter:
                 pass
         self._load()
 
+    _PREWARM_FAQ_QUERIES: tuple[str, ...] = (
+        "ATM franchise details benefits",
+        "ATM franchise investment Plan A Plan B",
+        "ATM franchise refundable deposit",
+        "ATM franchise commission per transaction",
+        "ATM franchise 1000 transactions eligibility",
+        "ATM franchise cash loading working capital",
+        "ATM franchise closure charges",
+        "ATM franchise space requirement own rental property",
+        "ATM franchise electricity maintenance responsibility",
+        "ATM franchise TSI inspection approval",
+        "MAKT Solutions company details",
+        "ATM franchise monthly earnings",
+    )
+
+    def prewarm_cache(self) -> int:
+        """Pre-populate the query cache with common ATM franchise FAQ queries."""
+        if self._cache_max_entries <= 0 or self._cache_ttl_seconds <= 0:
+            return 0
+        warmed = 0
+        for faq_query in self._PREWARM_FAQ_QUERIES:
+            try:
+                self.search(faq_query)
+                warmed += 1
+            except Exception as exc:
+                log.warning("[MAKT RAG] Prewarm query failed (%s)", type(exc).__name__)
+        self._prewarmed = True
+        log.info("[MAKT RAG] Pre-warmed %d FAQ queries into cache", warmed)
+        return warmed
+
     def preload(self) -> None:
         """Load the model and existing retrieval artifacts once (skipped in pure HTTP mode if no local index)."""
         api_url = self._configured_api_url()
         if api_url and not self.processed_dir.is_dir():
             return
         self._load()
+        if not self._prewarmed:
+            self.prewarm_cache()
 
     def search_local(self, query: str, *, top_k: int | None = None) -> list[EvidenceItem]:
         """Retrieve evidence directly from the in-process MaktMultilingualRetriever singleton."""
@@ -302,27 +350,71 @@ class NewMaktRagAdapter:
             if isinstance(item, dict)
         ]
 
+    @staticmethod
+    def _normalize_cache_key(query: str, top_k: int) -> tuple[str, int]:
+        normalized = " ".join(query.strip().casefold().split())
+        return (normalized, top_k)
+
+    def _get_cached_results(self, key: tuple[str, int]) -> list[EvidenceItem] | None:
+        if self._cache_max_entries <= 0 or self._cache_ttl_seconds <= 0:
+            return None
+        now = time.monotonic()
+        with self._cache_lock:
+            entry = self._query_cache.get(key)
+            if entry is None:
+                return None
+            expires_at, cached_items = entry
+            if now >= expires_at:
+                del self._query_cache[key]
+                return None
+            self._query_cache.move_to_end(key)
+            self.cache_hits += 1
+            return list(cached_items)
+
+    def _store_cached_results(
+        self, key: tuple[str, int], items: list[EvidenceItem]
+    ) -> list[EvidenceItem]:
+        if self._cache_max_entries <= 0 or self._cache_ttl_seconds <= 0:
+            return items
+        expires_at = time.monotonic() + self._cache_ttl_seconds
+        with self._cache_lock:
+            self._query_cache[key] = (expires_at, tuple(items))
+            self._query_cache.move_to_end(key)
+            while len(self._query_cache) > self._cache_max_entries:
+                self._query_cache.popitem(last=False)
+        return items
+
     def search(self, query: str, *, top_k: int | None = None) -> list[EvidenceItem]:
-        """Retrieve evidence via HTTP RAG API when MAKT_RAG_API_URL is set, or in-process singleton."""
+        """Retrieve evidence via cache, HTTP RAG API, or in-process singleton."""
         if not isinstance(query, str) or not query.strip():
             return []
         cleaned = query.strip()
         k = top_k if top_k is not None else self.top_k
+        cache_key = self._normalize_cache_key(cleaned, k)
+        cached = self._get_cached_results(cache_key)
+        if cached is not None:
+            return cached
+        with self._cache_lock:
+            self.cache_misses += 1
+
         api_url = self._configured_api_url()
         if api_url:
             try:
-                return self._search_http(api_url, cleaned, top_k=k)
+                results = self._search_http(api_url, cleaned, top_k=k)
+                return self._store_cached_results(cache_key, results)
             except Exception as exc:
                 log.warning(
                     "[MAKT RAG] HTTP API query failed (%s); falling back to local singleton",
                     type(exc).__name__,
                 )
                 if self.processed_dir.is_dir():
-                    return self.search_local(cleaned, top_k=k)
+                    results = self.search_local(cleaned, top_k=k)
+                    return self._store_cached_results(cache_key, results)
                 raise NewMaktRagError(
                     f"RAG HTTP API query failed and local index unavailable: {exc}"
                 ) from exc
-        return self.search_local(cleaned, top_k=k)
+        results = self.search_local(cleaned, top_k=k)
+        return self._store_cached_results(cache_key, results)
 
 
 MaktNewRagAdapter = NewMaktRagAdapter
