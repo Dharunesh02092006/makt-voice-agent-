@@ -160,10 +160,17 @@ class NewMaktRagAdapter:
         self._search_lock = threading.Lock()
         self._cache_lock = threading.Lock()
         self._query_cache: OrderedDict[tuple[str, int], tuple[float, tuple[EvidenceItem, ...]]] = OrderedDict()
+        self._semantic_cache: OrderedDict[tuple[str, int], tuple[float, np.ndarray, tuple[EvidenceItem, ...]]] = OrderedDict()
         self._cache_max_entries: int = int(os.getenv("MAKT_RAG_CACHE_MAX_ENTRIES", "512") or "512")
         self._cache_ttl_seconds: float = float(os.getenv("MAKT_RAG_CACHE_TTL_SECONDS", "86400") or "86400")
+        self._semantic_cache_enabled: bool = (
+            os.getenv("MAKT_RAG_SEMANTIC_CACHE_ENABLED", "1").strip().lower()
+            not in {"0", "false", "no", "off"}
+        )
+        self._semantic_threshold: float = float(os.getenv("MAKT_RAG_SEMANTIC_THRESHOLD", "0.90") or "0.90")
         self._prewarmed: bool = False
         self.cache_hits: int = 0
+        self.semantic_cache_hits: int = 0
         self.cache_misses: int = 0
         self.network_check_attempted: bool = False
         self.load_count: int = 0
@@ -236,6 +243,7 @@ class NewMaktRagAdapter:
         """Clear all cached RAG query results."""
         with self._cache_lock:
             self._query_cache.clear()
+            self._semantic_cache.clear()
             self._prewarmed = False
 
     def reload(self) -> None:
@@ -371,21 +379,91 @@ class NewMaktRagAdapter:
             self.cache_hits += 1
             return list(cached_items)
 
+    def _encode_query_vector(self, query: str) -> np.ndarray | None:
+        if not self._semantic_cache_enabled or self._cache_max_entries <= 0 or self._cache_ttl_seconds <= 0:
+            return None
+        retriever = self._retriever
+        if retriever is None:
+            return None
+        encode_fn = getattr(retriever, "_encode_query", None)
+        if not callable(encode_fn):
+            return None
+        try:
+            with self._search_lock:
+                raw_vec = encode_fn(query)
+            vec = np.asarray(raw_vec, dtype=np.float32).reshape(-1)
+            norm = float(np.linalg.norm(vec))
+            if norm <= 0.0:
+                return None
+            return vec / norm
+        except Exception as exc:
+            log.debug("[MAKT RAG] Semantic cache encode skipped (%s)", type(exc).__name__)
+            return None
+
+    def _get_semantic_cached_results(
+        self, key: tuple[str, int], query_vec: np.ndarray | None
+    ) -> list[EvidenceItem] | None:
+        if (
+            query_vec is None
+            or not self._semantic_cache_enabled
+            or self._cache_max_entries <= 0
+            or self._cache_ttl_seconds <= 0
+        ):
+            return None
+        _, target_k = key
+        now = time.monotonic()
+        best_key: tuple[str, int] | None = None
+        best_score = -1.0
+        best_items: tuple[EvidenceItem, ...] | None = None
+        expired_keys: list[tuple[str, int]] = []
+        with self._cache_lock:
+            for cached_key, (expires_at, cached_vec, cached_items) in self._semantic_cache.items():
+                if now >= expires_at:
+                    expired_keys.append(cached_key)
+                    continue
+                if cached_key[1] != target_k or cached_vec.shape != query_vec.shape:
+                    continue
+                score = float(np.dot(query_vec, cached_vec))
+                if score > best_score:
+                    best_score = score
+                    best_key = cached_key
+                    best_items = cached_items
+            for exp_k in expired_keys:
+                self._semantic_cache.pop(exp_k, None)
+            if best_key is not None and best_items is not None and best_score >= self._semantic_threshold:
+                self._semantic_cache.move_to_end(best_key)
+                self._query_cache[key] = (now + self._cache_ttl_seconds, best_items)
+                self._query_cache.move_to_end(key)
+                while len(self._query_cache) > self._cache_max_entries:
+                    self._query_cache.popitem(last=False)
+                self.semantic_cache_hits += 1
+                return list(best_items)
+        return None
+
     def _store_cached_results(
-        self, key: tuple[str, int], items: list[EvidenceItem]
+        self,
+        key: tuple[str, int],
+        items: list[EvidenceItem],
+        query_vec: np.ndarray | None = None,
     ) -> list[EvidenceItem]:
         if self._cache_max_entries <= 0 or self._cache_ttl_seconds <= 0:
             return items
         expires_at = time.monotonic() + self._cache_ttl_seconds
+        frozen = tuple(items)
         with self._cache_lock:
-            self._query_cache[key] = (expires_at, tuple(items))
+            self._query_cache[key] = (expires_at, frozen)
             self._query_cache.move_to_end(key)
             while len(self._query_cache) > self._cache_max_entries:
                 self._query_cache.popitem(last=False)
+            if query_vec is not None and self._semantic_cache_enabled:
+                self._semantic_cache[key] = (expires_at, query_vec, frozen)
+                self._semantic_cache.move_to_end(key)
+                while len(self._semantic_cache) > self._cache_max_entries:
+                    self._semantic_cache.popitem(last=False)
         return items
 
     def search(self, query: str, *, top_k: int | None = None) -> list[EvidenceItem]:
-        """Retrieve evidence via cache, HTTP RAG API, or in-process singleton."""
+        """Retrieve evidence via exact cache, semantic cache fallback, HTTP API, or local retriever."""
         if not isinstance(query, str) or not query.strip():
             return []
         cleaned = query.strip()
@@ -394,6 +472,12 @@ class NewMaktRagAdapter:
         cached = self._get_cached_results(cache_key)
         if cached is not None:
             return cached
+
+        query_vec = self._encode_query_vector(cleaned)
+        semantic_cached = self._get_semantic_cached_results(cache_key, query_vec)
+        if semantic_cached is not None:
+            return semantic_cached
+
         with self._cache_lock:
             self.cache_misses += 1
 
@@ -401,7 +485,7 @@ class NewMaktRagAdapter:
         if api_url:
             try:
                 results = self._search_http(api_url, cleaned, top_k=k)
-                return self._store_cached_results(cache_key, results)
+                return self._store_cached_results(cache_key, results, query_vec=query_vec)
             except Exception as exc:
                 log.warning(
                     "[MAKT RAG] HTTP API query failed (%s); falling back to local singleton",
@@ -409,12 +493,16 @@ class NewMaktRagAdapter:
                 )
                 if self.processed_dir.is_dir():
                     results = self.search_local(cleaned, top_k=k)
-                    return self._store_cached_results(cache_key, results)
+                    if query_vec is None:
+                        query_vec = self._encode_query_vector(cleaned)
+                    return self._store_cached_results(cache_key, results, query_vec=query_vec)
                 raise NewMaktRagError(
                     f"RAG HTTP API query failed and local index unavailable: {exc}"
                 ) from exc
         results = self.search_local(cleaned, top_k=k)
-        return self._store_cached_results(cache_key, results)
+        if query_vec is None:
+            query_vec = self._encode_query_vector(cleaned)
+        return self._store_cached_results(cache_key, results, query_vec=query_vec)
 
 
 MaktNewRagAdapter = NewMaktRagAdapter
