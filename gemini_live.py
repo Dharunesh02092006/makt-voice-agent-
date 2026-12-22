@@ -54,7 +54,7 @@ MAX_TOOL_NAME_CHARS = 80
 MAX_RAG_TOOL_RESULT_CHARS = 12000
 MAX_TRANSCRIPT_CONSOLE_CHARS = 4000
 AUDIO_DRAIN_TIMEOUT_SECONDS = 15
-AUDIO_PLAYBACK_GRACE_SECONDS = 0.8
+AUDIO_PLAYBACK_GRACE_SECONDS = 0.15
 PRECONNECT_DRAIN_SECONDS = 0.25
 INITIAL_BARGEIN_SILENCE_GATE_SECONDS = 1.5
 AUDIO_PAUSE_STREAM_END_SECONDS = 0.6
@@ -1512,7 +1512,7 @@ async def run_gemini_live(
                 state["caller_end_intent"] = False
 
             async def hangup_fallback() -> None:
-                await asyncio.sleep(2.0)
+                await asyncio.sleep(0.7)
                 waited_extra = 0.0
                 while activity_state["agent_speaking"] and waited_extra < 4.0:
                     await asyncio.sleep(0.25)
@@ -1768,6 +1768,11 @@ async def run_gemini_live(
                                 if state["pending_hangup"]:
                                     if fallback_task:
                                         fallback_task.cancel()
+                                    await finish_after_audio_drains()
+                                    return
+                                if state["caller_end_intent"] and not state["finishing_hangup"]:
+                                    log.info("[GEMINI] Caller end intent confirmed on turn_complete; hanging up")
+                                    call_controller.begin_ending()
                                     await finish_after_audio_drains()
                                     return
                 except genai_errors.APIError as exc:

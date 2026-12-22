@@ -2410,19 +2410,22 @@ def create_inbound_app(
                         reader_task.result()
                     except WebSocketDisconnect:
                         pass
-                await _send_json(
-                    websocket,
-                    {"event": "stop", "streamId": stream_id},
+                await asyncio.gather(
+                    _send_json(
+                        websocket,
+                        {"event": "stop", "streamId": stream_id},
+                    ),
+                    _hangup_vobiz_call(dependencies, call_uuid),
+                    return_exceptions=True,
                 )
                 try:
                     if not reader_task.done():
                         await asyncio.wait_for(
-                            reader_task, timeout=_SESSION_CLOSE_TIMEOUT_SECONDS
+                            reader_task, timeout=min(0.5, _SESSION_CLOSE_TIMEOUT_SECONDS)
                         )
                 except (WebSocketDisconnect, asyncio.TimeoutError):
-                    await _close_websocket(websocket, 1000)
+                    pass
                 await _close_websocket(websocket, 1000)
-                await _hangup_vobiz_call(dependencies, call_uuid)
             else:
                 if not playback_done:
                     raise asyncio.TimeoutError()
@@ -2654,17 +2657,22 @@ def create_inbound_app(
             ):
                 raise MediaProtocolError(1011)
             if runner_result.get("agent_hangup"):
-                await _send_json(
-                    websocket,
-                    {"event": "stop", "streamId": stream_id},
+                await asyncio.gather(
+                    _send_json(
+                        websocket,
+                        {"event": "stop", "streamId": stream_id},
+                    ),
+                    _hangup_vobiz_call(dependencies, call_uuid),
+                    return_exceptions=True,
                 )
                 try:
-                    await asyncio.wait_for(
-                        reader_task, timeout=_SESSION_CLOSE_TIMEOUT_SECONDS
-                    )
+                    if not reader_task.done():
+                        await asyncio.wait_for(
+                            reader_task, timeout=min(0.5, _SESSION_CLOSE_TIMEOUT_SECONDS)
+                        )
                 except (WebSocketDisconnect, asyncio.TimeoutError):
-                    await _close_websocket(websocket, 1000)
-                await _hangup_vobiz_call(dependencies, call_uuid)
+                    pass
+                await _close_websocket(websocket, 1000)
             else:
                 await _close_websocket(websocket, 1000)
         except asyncio.CancelledError:
