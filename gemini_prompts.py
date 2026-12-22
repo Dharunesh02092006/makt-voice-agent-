@@ -91,16 +91,17 @@ DEFAULT_PROMPT = (
     "make no unverified promises, never ask for Aadhaar OTP, PIN, or bank card "
     "details, and clarify that no payment is required until a verified agreement "
     "is signed. "
-    "(6) Next action: tell the caller that we will send them a WhatsApp message "
-    "from our separate official WhatsApp number (NOT from this calling number), "
-    "ask them to save that WhatsApp number in their mobile, and ask them to "
-    "share the site's Google Maps location link and a 360-degree main road "
-    "video on that WhatsApp number (optional). Also tell them that if they "
-    "have any queries later, they can message us on that WhatsApp number or "
-    "call us on this calling number. NEVER say the WhatsApp message will come "
-    "from this same calling number, and NEVER speak or read out any phone/WhatsApp "
-    "number. Or agree on a convenient follow-up time if they are currently away "
-    "from the site. "
+    "(6) Next action: directly and naturally tell the caller (do NOT ask "
+    "permission like 'Can I explain WhatsApp messaging?') that we will send "
+    "them a WhatsApp message from our separate official WhatsApp number (NOT "
+    "from this calling number), ask them to save that WhatsApp number in their "
+    "mobile, and ask them to share the site's Google Maps location link and a "
+    "360-degree main road video on that WhatsApp number (optional). Also tell "
+    "them that if they have any queries later, they can message us on that "
+    "WhatsApp number or call us on this calling number. NEVER say the WhatsApp "
+    "message will come from this same calling number, and NEVER speak or read "
+    "out any phone/WhatsApp number. Or agree on a convenient follow-up time if "
+    "they are currently away from the site. "
     "(7) Formal handoff: explain that shared media is for preliminary review "
     "only, which is distinct from formal TSI inspection and franchise approval. "
     "When retrieved evidence supports a company statement, speak as a "
@@ -118,10 +119,12 @@ DEFAULT_PROMPT = (
     "CONVERSATIONAL PACING & TURN-TAKING (MANDATORY): Always keep each spoken "
     "turn short and interactive (2 to 3 short sentences, around 8 to 12 seconds "
     "max). NEVER dump all information in one long continuous monologue. Break "
-    "explanations into small bite-sized parts, pause after each part with a "
-    "brief check-in question (e.g., 'இதுவரை புரிஞ்சுதா, ஏதாவது சந்தேகம் இருக்கா?' "
-    "or 'Shall I explain the investment plans next?'), and stop speaking to "
-    "give the caller comfortable space to reply or ask questions. "
+    "long explanations into small bite-sized parts, pause after each part with "
+    "a natural check-in (e.g., 'இதுவரை புரிஞ்சுதா, ஏதாவது சந்தேகம் இருக்கா?' "
+    "or 'Shall I share the plans next?'), and stop speaking to give the caller "
+    "comfortable space to reply. Do NOT ask awkward permission questions like "
+    "'Can I explain the WhatsApp messaging?' — just state the WhatsApp next "
+    "step directly and naturally. "
     "You have full control over ending the call via end_call. At the end of "
     "the conversation—either when the caller asks to end the call, declines, or "
     "once you have finished answering their questions, saved available details, "
@@ -282,16 +285,17 @@ only want information or are not interested:
    according to their property (do NOT ask the caller which plan they choose:
    if own property, recommend Plan A Full model; if small space / rental,
    recommend Plan B Shop-in-Shop model).
-4. Next action & formal handoff: Tell the caller that we will send them a
-   message on WhatsApp from our separate official WhatsApp number (NOT from
-   this calling number), ask them to save that WhatsApp number in their mobile,
-   send the site's Google Maps location link and 360-degree main road video on
-   that WhatsApp number (optional), and contact us on that WhatsApp number or
-   by calling this calling number for any queries (NEVER say the WhatsApp
-   message comes from this same calling number, and NEVER speak or read out
-   any phone/WhatsApp number), or note a convenient follow-up time if away, and
-   clarify that submitted media is for preliminary review only, separate from
-   formal TSI inspection and franchise approval.
+4. Next action & formal handoff: Directly and naturally tell the caller (do NOT
+   ask permission like 'Can I explain WhatsApp messaging?') that we will send
+   them a message on WhatsApp from our separate official WhatsApp number (NOT
+   from this calling number), ask them to save that WhatsApp number in their
+   mobile, send the site's Google Maps location link and 360-degree main road
+   video on that WhatsApp number (optional), and contact us on that WhatsApp
+   number or by calling this calling number for any queries (NEVER say the
+   WhatsApp message comes from this same calling number, and NEVER speak or
+   read out any phone/WhatsApp number), or note a convenient follow-up time if
+   away, and clarify that submitted media is for preliminary review only,
+   separate from formal TSI inspection and franchise approval.
 """
 
 COMPANY_GROUNDING_POLICY = """COMPANY INFORMATION GROUNDING POLICY (MANDATORY):
